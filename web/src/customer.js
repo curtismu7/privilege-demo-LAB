@@ -5,6 +5,11 @@ import { useSession } from "./session";
 
 export const DEFAULT_CUSTOMER = { name: "AirGuard Airlines · Privilege demo LAB", tagline: "Policy on every flight", vertical: "airlines", cast: {}, vocabulary: {}, warnings: [] };
 
+/** The name for the header and tab title. The airline brand in the default name belongs to the generic pack's airline Story: under any other
+ *  pack (the utility pack's power-company story) the default is the lab's own neutral name. A name the customer config sets always wins. */
+export const NEUTRAL_NAME = "Privilege demo LAB";
+export const headerName = (customer, packId) => (customer.name === DEFAULT_CUSTOMER.name && packId && packId !== "generic" ? NEUTRAL_NAME : customer.name);
+
 export function useCustomer() {
   const { config } = useSession();
   return { ...DEFAULT_CUSTOMER, ...(config?.customer ?? {}) };

@@ -125,6 +125,19 @@ describe("pages in the utility pack", () => {
     expect(screen.queryByTestId("pack-notice")).toBeNull();
   });
 
+  it("the default header keeps the lab's own name in the utility pack (no airline brand); a customer-set name still wins; the generic pack shows the airline", () => {
+    const { unmount } = renderAs(<AppShell><p>x</p></AppShell>, { me: EN, config });
+    expect(document.title).toBe("Privilege demo LAB");
+    expect(screen.queryByText(/AirGuard/)).toBeNull();
+    unmount();
+    const named = renderAs(<AppShell><p>x</p></AppShell>, { me: EN, config: { ...config, customer: { name: "Grid Co · Demo" } } });
+    expect(screen.getByText("Grid Co · Demo")).toBeInTheDocument();
+    expect(document.title).toBe("Grid Co · Demo");
+    named.unmount();
+    renderAs(<AppShell><p>x</p></AppShell>, { me: EN });
+    expect(document.title).toBe("AirGuard Airlines · Privilege demo LAB");
+  });
+
   it("sign-in lists the pack's people with their lines; the 'Pull Request Review' note is on Eli", async () => {
     mockApi({ "GET /api/auth/mock/personas": { personas: ["eli", "gwen", "ben", "cora", "priya"].map((id) => ({ id, name: id })) } });
     const { session } = renderAs(<HomePage />, { config });
