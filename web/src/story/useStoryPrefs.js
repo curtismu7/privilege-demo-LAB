@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from "react";
 
 const KEY = "privdemo.story.prefs";
-let mem = { vertical: null, path: "happy" }; // vertical null = the customer's default (customer.config), else generic
+let mem = { vertical: null, path: "happy" }; // vertical null = the customer's default (customer.config), else airlines (Meridian Air)
 const subs = new Set();
 
 function load() {

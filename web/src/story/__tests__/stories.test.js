@@ -114,9 +114,10 @@ describe("fill and lookup", () => {
     expect(fillAll(src, v)).toEqual({ t: "Lena", arr: ["Lena"] });
     expect(src.t).toBe("{{lena}}");
   });
-  it("finds stories and falls back to generic for an unknown vertical", () => {
+  it("finds stories and falls back to the airline default for an unknown vertical", () => {
     expect(storyById("S05").title).toMatch(/changed overnight/);
     expect(storyById("S99")).toBeNull();
     expect(verticalById("nope").id).toBe(DEFAULT_VERTICAL);
+    expect(verticalById("nope").id).toBe("airlines");
   });
 });

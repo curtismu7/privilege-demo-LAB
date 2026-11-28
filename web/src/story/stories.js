@@ -9,7 +9,7 @@ export const VERTICALS = byFile(import.meta.glob("../data/verticals/*.json", { e
 
 // Vertical packs that bring their own people, tools and stories (the server's PACK=<id>). Each lives in data/packs/<id>/:
 // vertical.json (names and nouns) and stories/*.json. The original stories and the generic, airlines and banking packs above
-// are the "generic" pack and are unchanged. A pack's stories name that pack's tools, so they show only when the server runs it.
+// are the "generic" pack and are unchanged (its default skin is airlines: Meridian Air). A pack's stories name that pack's tools, so they show only when the server runs it.
 const PACK_VERTICALS = byFile(import.meta.glob("../data/packs/*/vertical.json", { eager: true }));
 const PACK_STORIES = import.meta.glob("../data/packs/*/stories/*.json", { eager: true });
 const packOf = (path) => path.split("/")[3];
@@ -17,7 +17,7 @@ export const PACK_IDS = ["generic", ...PACK_VERTICALS.map((v) => v.id)];
 const storiesOfPack = (id) => byFile(Object.fromEntries(Object.entries(PACK_STORIES).filter(([p]) => packOf(p) === id)))
   .sort((a, b) => a.id.localeCompare(b.id, "en", { numeric: true }));
 
-export const DEFAULT_VERTICAL = "generic";
+export const DEFAULT_VERTICAL = "airlines"; // Meridian Air, a fictional airline; "generic" stays selectable
 const ALL_VERTICALS = [...VERTICALS, ...PACK_VERTICALS];
 export const verticalById = (id) => ALL_VERTICALS.find((v) => v.id === id) || VERTICALS.find((v) => v.id === DEFAULT_VERTICAL);
 const ALL_STORIES = [...STORIES, ...PACK_IDS.filter((p) => p !== "generic").flatMap(storiesOfPack)];

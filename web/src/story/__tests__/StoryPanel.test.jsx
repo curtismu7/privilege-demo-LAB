@@ -57,8 +57,9 @@ describe("StoryPanel", () => {
 
   it("two panels share the vertical choice", () => {
     render(<PageStories page="policies" defaultOpen />);
-    fireEvent.change(screen.getAllByLabelText("Vertical")[0], { target: { value: "airlines" } });
-    expect(screen.getAllByLabelText("Vertical").map((s) => s.value)).toEqual(["airlines", "airlines"]);
+    expect(screen.getAllByLabelText("Vertical").map((s) => s.value)).toEqual(["airlines", "airlines"]); // the default
+    fireEvent.change(screen.getAllByLabelText("Vertical")[0], { target: { value: "banking" } });
+    expect(screen.getAllByLabelText("Vertical").map((s) => s.value)).toEqual(["banking", "banking"]);
   });
 
   // The steps are a selector, not actions: the current one carries the shared selected state (aria-pressed, UI patterns section 9),

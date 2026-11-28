@@ -38,14 +38,21 @@ describe('customer.config (rule 12)', () => {
     const r = loadCustomerConfig({ file: file.pathname });
     expect(r.warnings).toEqual([]);
     expect(r.config.name).not.toBe(DEFAULTS.name);
-    expect(JSON.stringify(r.config)).toMatch(/\.example|Example|Harbor/);
+    expect(JSON.stringify(r.config)).toMatch(/\.example|Example|Meridian Air/);
   });
   it('is served to the page by /api/auth/config', async () => {
     const dir = tmpDir();
     const file = path.join(dir, 'c.json'); fs.writeFileSync(file, JSON.stringify({ name: 'Harbor Agent Lab', cast: { mark: 'Alex' } }));
     const ctx = mockApp({}, { customerFile: file });
     const r = await request(ctx.app).get('/api/auth/config');
-    expect(r.body.customer).toMatchObject({ name: 'Harbor Agent Lab', cast: { mark: 'Alex' }, vertical: 'generic', warnings: [] });
+    expect(r.body.customer).toMatchObject({ name: 'Harbor Agent Lab', cast: { mark: 'Alex' }, vertical: 'airlines', warnings: [] });
+  });
+  it('with no config file the default is the airline: Meridian Air, vertical airlines (and generic or banking in a file still work)', async () => {
+    const ctx = mockApp({}, { customerFile: path.join(tmpDir(), 'none.json') });
+    const r = await request(ctx.app).get('/api/auth/config');
+    expect(r.body.customer).toMatchObject({ name: 'Meridian Air · Privilege demo LAB', vertical: 'airlines', warnings: [] });
+    expect(DEFAULTS.vertical).toBe('airlines');
+    for (const vertical of ['generic', 'banking', 'utility']) expect(validateConfig({ vertical })).toMatchObject({ config: { vertical }, warnings: [] });
   });
   it('the allowed verticals are the ones the page has', () => {
     expect(VERTICALS).toEqual(['generic', 'airlines', 'banking', 'utility']);
