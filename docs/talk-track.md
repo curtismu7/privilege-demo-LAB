@@ -11,7 +11,7 @@ The Cedar decisions are real in both. The people, groups and tool backends are i
 
 1. Run `npm run doctor`. Every line should say `ok`.
 2. Open http://127.0.0.1:4510. The header toggle says **Mock**.
-3. Pick a workspace name for this session in the header (for example `meridian-demo`). `npm run reset meridian-demo` clears only that
+3. Pick a workspace name for this session in the header (for example `airguard-demo`). `npm run reset airguard-demo` clears only that
    workspace, so a second presenter on the same laptop keeps their state.
 4. Press **Presenter** to hide the nav and open the talk track on each page. **Esc** brings the nav back.
 5. To use the customer's words, copy `customer.config.example.json` to `customer.config.json` and rename the people and nouns

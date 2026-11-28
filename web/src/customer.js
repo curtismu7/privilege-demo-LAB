@@ -3,7 +3,7 @@
 import { useCallback } from "react";
 import { useSession } from "./session";
 
-export const DEFAULT_CUSTOMER = { name: "Meridian Air · Privilege demo LAB", tagline: "Policy on every flight", vertical: "airlines", cast: {}, vocabulary: {}, warnings: [] };
+export const DEFAULT_CUSTOMER = { name: "AirGuard Airlines · Privilege demo LAB", tagline: "Policy on every flight", vertical: "airlines", cast: {}, vocabulary: {}, warnings: [] };
 
 export function useCustomer() {
   const { config } = useSession();

@@ -1,7 +1,7 @@
 {
-  "name": "Meridian Air Agent Lab",
+  "name": "AirGuard Airlines Agent Lab",
   "tagline": "How our agents get only the access they need",
   "vertical": "airlines",
   "cast": { "mark": "Alex", "mary": "Jordan", "priya": "Sam", "dana": "Riley" },
-  "vocabulary": { "org": "Meridian Air (Example)", "approverRole": "the duty supervisor" }
+  "vocabulary": { "org": "AirGuard Airlines (Example)", "approverRole": "the duty supervisor" }
 }

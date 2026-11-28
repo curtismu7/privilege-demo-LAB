@@ -1,4 +1,4 @@
-// The default story is Meridian Air, a fictional airline (spec: AI-DEMO-Standalone docs/specs/2026-11-28-airline-default-fleet.md).
+// The default story is AirGuard Airlines, a fictional airline (spec: AI-DEMO-Standalone docs/specs/2026-11-28-airline-default-fleet.md).
 import fs from "node:fs";
 import path from "node:path";
 import { act, fireEvent, render, screen } from "@testing-library/react";
@@ -14,7 +14,7 @@ import { reloadStoryPrefs } from "../story/useStoryPrefs";
 
 const WEB = path.resolve(process.cwd(), "src");
 // Wording of the other brands and verticals; none may reach the airline run.
-const OLD_BRANDS = /Fabrikam|Northwind|Contoso|Harbor|Vellum|Skyline|Tessera|Acme|Meridian Journeys|AeroGuard|the company|the bank/i;
+const OLD_BRANDS = /Fabrikam|Northwind|Contoso|Harbor|Vellum|Skyline|Tessera|Acme|Meridian Journeys|Meridian Air|AeroGuard|the company|the bank/i;
 const airline = verticalById("airlines");
 
 beforeEach(() => { try { localStorage.clear(); } catch { /* none */ } act(() => reloadStoryPrefs()); });
@@ -25,9 +25,9 @@ describe("the airline is the default", () => {
     expect(DEFAULT_CUSTOMER.vertical).toBe("airlines");
     expect(DEFAULTS.vertical).toBe("airlines");
     expect(DEFAULT_CUSTOMER.name).toBe(DEFAULTS.name);
-    expect(DEFAULT_CUSTOMER.name).toMatch(/Meridian Air/);
-    expect(airline.displayName).toBe("Meridian Air");
-    expect(airline.vocab.org).toBe("Meridian Air");
+    expect(DEFAULT_CUSTOMER.name).toMatch(/AirGuard Airlines/);
+    expect(airline.displayName).toBe("AirGuard Airlines");
+    expect(airline.vocab.org).toBe("AirGuard Airlines");
   });
   it("an unknown or missing vertical falls back to the airline, without a crash", () => {
     expect(verticalById("nope").id).toBe("airlines");
@@ -66,16 +66,16 @@ describe("the airline run carries no other brand and no undefined token", () => 
 });
 
 describe("a fresh page with no config", () => {
-  it("the header and the page title say Meridian Air", () => {
+  it("the header and the page title say AirGuard Airlines", () => {
     render(<AppShell><p>x</p></AppShell>);
-    expect(screen.getByText("Meridian Air · Privilege demo LAB")).toBeInTheDocument();
-    expect(document.title).toBe("Meridian Air · Privilege demo LAB");
+    expect(screen.getByText("AirGuard Airlines · Privilege demo LAB")).toBeInTheDocument();
+    expect(document.title).toBe("AirGuard Airlines · Privilege demo LAB");
   });
-  it("the default Story is Meridian Air, with no old brand, and generic stays selectable", () => {
+  it("the default Story is AirGuard Airlines, with no old brand, and generic stays selectable", () => {
     render(<PageStories page="console" defaultOpen />);
     const story = screen.getByTestId("story-S04");
-    expect(story).toHaveTextContent("Story S04 · Meridian Air");
-    expect(story).toHaveTextContent(/at Meridian Air/);
+    expect(story).toHaveTextContent("Story S04 · AirGuard Airlines");
+    expect(story).toHaveTextContent(/at AirGuard Airlines/);
     expect(story).toHaveTextContent(/Flight Search, the Crew Desk and Payments/);
     expect(story.textContent).not.toMatch(/⟨missing|\{\{/);
     expect(story.textContent).not.toMatch(OLD_BRANDS);

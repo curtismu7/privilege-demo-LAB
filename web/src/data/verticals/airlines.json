@@ -1,11 +1,11 @@
 {
   "id": "airlines",
-  "displayName": "Meridian Air",
+  "displayName": "AirGuard Airlines",
   "tagline": "Policy on every flight",
-  "source": "app default (Meridian Air, a fictional airline; no customer data)",
+  "source": "app default (AirGuard Airlines, a fictional airline; no customer data)",
   "brand": { "primary": "#002244", "headerStart": "#002244", "headerEnd": "#1f5fbf" },
   "vocab": {
-    "org": "Meridian Air",
+    "org": "AirGuard Airlines",
     "bookItem": "a $2,400 business-class fare on a long-haul route",
     "searchItem": "flight schedules and fares",
     "ticketItem": "crew-desk tickets",
@@ -15,8 +15,8 @@
   },
   "cast": {
     "mark": { "name": "Mark", "role": "Frequent flyer whose agent rebooks for him" },
-    "mary": { "name": "Mary", "role": "Operations analyst at Meridian Air" },
-    "priya": { "name": "Priya", "role": "Duty supervisor at Meridian Air" },
+    "mary": { "name": "Mary", "role": "Operations analyst at AirGuard Airlines" },
+    "priya": { "name": "Priya", "role": "Duty supervisor at AirGuard Airlines" },
     "dana": { "name": "Dana", "role": "Platform admin" }
   }
 }
