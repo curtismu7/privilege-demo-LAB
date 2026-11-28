@@ -7,7 +7,7 @@ Ports: app 4510 (`PORT`), dev server and tests 4760-4769 only.
 
 ## Mock and live
 
-Mock / Live toggle in the header of every page (`PUT /api/mode`), the banner shows the same mode. Start mode is `DEMO_MODE` (or `MODE` when
+Mock / Live toggle in the header of every page (`PUT /api/mode`), the Real-or-mock modal (shared `mode-modal`, rule 2; Live maps to its REAL) shows the same mode when the page opens and on each switch. Start mode is `DEMO_MODE` (or `MODE` when
 it says mock or live; shared-file key `PRIVILEGE_DEMO_MODE`), default mock.
 - Mock: the in-process mock issuer (`server/src/mockIdp.js`, P-256 via createECDH) signs tokens labelled mock; `POST /api/mock/token` hands one to
   the signed-in persona; `/mcp` accepts only mock tokens. Persona sign-in needs `ALLOW_MOCK_SIGNIN=1` (`npm start` sets it on a loopback

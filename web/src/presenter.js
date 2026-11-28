@@ -1,4 +1,4 @@
-// Presenter mode: the chrome steps back, the text grows, the talk track opens and the mode banner stays. ?presenter=1 or the header
+// Presenter mode: the chrome steps back, the text grows, the talk track opens and the mode toggle stays. ?presenter=1 or the header
 // button turns it on; Esc or the button turns it off. Kept in the page only (the URL decides on a fresh load).
 import { useSyncExternalStore } from "react";
 

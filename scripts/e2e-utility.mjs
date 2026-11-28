@@ -47,6 +47,10 @@ try {
     try { browser = await chromium.launch(opts); break; } catch { /* try the next */ }
   }
   if (!browser) throw new Error('no browser found. Fix: npx playwright install chromium (or install Google Chrome)');
+  // Real-or-mock modal (shared mode-modal): every context and page below starts with it dismissed, so it never covers a click.
+  const freshContext = browser.newContext.bind(browser);
+  const dismissModal = () => { try { sessionStorage.setItem('privdemo-mode-seen-mock', '1'); sessionStorage.setItem('privdemo-mode-seen-real', '1'); } catch { /* none */ } };
+  browser.newContext = async (o) => { const c = await freshContext(o); await c.addInitScript(dismissModal); return c; };
 
   const newUser = async (persona, { theme = 'light', width = 1200, height = 900 } = {}) => {
     const ctx = await browser.newContext({ viewport: { width, height }, colorScheme: theme });

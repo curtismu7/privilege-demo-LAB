@@ -4,7 +4,7 @@ About 10 minutes. The point: an AI agent's tool calls pass one door. Policy deci
 the risky call, and every hop is on the record. Nothing here needs a real tenant.
 
 Use **Mock** to rehearse or when you have no PingFederate (nothing leaves the laptop). Use **Live** only to show your own
-PingFederate's access tokens. Say which one is on: the banner under the header always does, and presenter mode keeps it on screen.
+PingFederate's access tokens. Say which one is on: the MOCK or REAL modal that opens the page does, and the mode toggle stays on screen in presenter mode.
 The Cedar decisions are real in both. The people, groups and tool backends are invented.
 
 ## Before you start
@@ -64,7 +64,7 @@ Live needs `PF_URL` and `PF_AUDIENCE` (see the README); the toggle says what is 
 
 ## If something goes wrong
 
-- A banner says what the page is. If the toggle refuses Live, it names the setting to add.
+- A modal says what the page is when it opens. If the toggle refuses Live, it names the setting to add.
 - "Sign in first" on a page: sign in on the first page; each workspace has its own sign-in.
 - A held request that nobody answers expires after ten minutes and stays denied.
 - `npm run reset [workspace]` puts the policies back to the shipped set and clears approvals, drift and the trace for that workspace.

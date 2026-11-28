@@ -1,5 +1,5 @@
 // Pattern from id-jag-standalone web/src/AppShell.jsx: dark bar, page nav, the Mock/Live toggle, workspace, presenter and theme controls,
-// the signed-in persona and group badges, and the simulation banner under the bar on every page.
+// the signed-in persona and group badges, and the Real-or-mock modal over the page.
 import { useEffect, useState } from "react";
 import { PERSONAS } from "./api";
 import { useSession } from "./session";
@@ -10,10 +10,16 @@ import ShelfLink from "./components/ShelfLink";
 import VerifyMark from "./components/VerifyMark.jsx";
 import WorkspaceField from "./components/WorkspaceField";
 import TopMenu, { applyFontSize } from "./top-menu/TopMenu.jsx";
-import ModeBanner from "./components/ModeBanner";
+import ModeModal from "./mode-modal/ModeModal.jsx";
 import TalkTrackDialog from "./talk-track/TalkTrackDialog";
 import { pageTalkSteps } from "./story/StoryPanel";
 
+// The Real-or-mock modal (shared mode-modal) replaces the simulation banner. This lab calls its real mode "Live": the header select maps live to real.
+// Held (suppress) until /api/auth/config has answered, so a live build never flashes MOCK first.
+const MODE_LINES = {
+  mock: "The sign-in, the access tokens (signed by an in-process mock issuer, not PingFederate) and every tool backend are made up here, and nothing leaves this machine. The Cedar decisions are real.",
+  real: "Live: Bearer access tokens are verified against the PingFederate you configured, and only that server is contacted. Tool backends are still mocks, and whether your PingFederate puts groups and an object-valued act in access tokens is UNVERIFIED.",
+};
 const THEME_KEY = "privdemo.theme";
 const THEMES = [["auto", "Auto"], ["light", "Light"], ["dark", "Dark"]];
 export const PAGES = [
@@ -96,9 +102,9 @@ export default function AppShell({ children }) {
         )}
       </header>
       {modeNote && <p className="notice" role="alert">{modeNote}</p>}
-      <ModeBanner />
       {pack.notice && <p className="banner" role="note" data-testid="pack-notice"><strong>{pack.id === "utility" ? "Demo pack" : "Pack"}:</strong> {pack.notice}</p>}
       <div id="main" tabIndex={-1}>{children}</div>
+      <ModeModal mode={config?.mode === "live" ? "real" : "mock"} lines={MODE_LINES} suppress={status === "loading"} storageKey="privdemo-mode" />
       <TalkTrackDialog
         isOpen={talkOpen}
         onClose={() => setTalkOpen(false)}
