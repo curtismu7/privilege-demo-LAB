@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { PERSONAS } from "./api";
 import { useSession } from "./session";
 import { usePack } from "./pack";
-import { useCastName, useCustomer } from "./customer";
+import { headerName, useCastName, useCustomer } from "./customer";
 import { setPresenter, usePresenter } from "./presenter";
 import ShelfLink from "./components/ShelfLink";
 import VerifyMark from "./components/VerifyMark.jsx";
@@ -43,7 +43,8 @@ export default function AppShell({ children }) {
   const here = currentPage();
   // The picker only sets data-theme; the shared stylesheet does the rest ("auto" follows the system setting).
   useEffect(() => { if (theme === "auto") delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = theme; }, [theme]);
-  useEffect(() => { document.title = customer.name; }, [customer.name]);
+  const title = headerName(customer, pack.id);
+  useEffect(() => { document.title = title; }, [title]);
   useEffect(() => {
     if (!presenter) return undefined;
     const onKey = (e) => { if (e.key === "Escape") setPresenter(false); };
@@ -63,7 +64,7 @@ export default function AppShell({ children }) {
       <header className="shell-bar">
         <a className="shell-brand" href="/">
           <img src="/branding/ping-logo.png" alt="Ping Identity" />
-          <span>{customer.name}</span>
+          <span>{title}</span>
         </a>
         {!presenter && (
           <nav aria-label="Site" className="shell-nav">

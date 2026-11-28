@@ -5,7 +5,7 @@ import AppShell from "../AppShell";
 describe("AppShell", () => {
   it("renders the brand bar, nav and children", () => {
     render(<AppShell><p>hello</p></AppShell>);
-    expect(screen.getByText("Privilege demo LAB")).toBeInTheDocument();
+    expect(screen.getByText("AirGuard Airlines · Privilege demo LAB")).toBeInTheDocument();
     expect(screen.getByRole("navigation", { name: "Site" })).toBeInTheDocument();
     expect(screen.getByText("hello")).toBeInTheDocument();
   });

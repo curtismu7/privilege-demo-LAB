@@ -17,7 +17,7 @@ export const VOCAB_KEYS = ['org', 'bookItem', 'searchItem', 'ticketItem', 'payIt
 const LIMITS = { name: 40, tagline: 120, cast: 40, vocab: 80 };
 const TOP_KEYS = new Set(['name', 'tagline', 'vertical', 'cast', 'vocabulary']);
 
-export const DEFAULTS = Object.freeze({ name: 'Privilege demo LAB', tagline: 'Policy on every tool call', vertical: 'generic', cast: {}, vocabulary: {} });
+export const DEFAULTS = Object.freeze({ name: 'AirGuard Airlines · Privilege demo LAB', tagline: 'Policy on every flight', vertical: 'airlines', cast: {}, vocabulary: {} });
 
 const hasMarkup = (text) => /[<>]/.test(text) || /\{\{|\}\}/.test(text);
 // C0 controls and DEL, C1 controls, and Unicode format characters (bidi overrides, zero-width), which can make shown text differ from what it says.
