@@ -85,7 +85,7 @@
   --focus: #fcfcfc;
   --danger-text: #fca5a5;
   --status-ok: #7fd1a0;
-  --accent-inactive: #6e7681;        /* disabled primary: neutral grey; 4.59:1 vs the light surface, 3.77:1 boundary vs the dark */
+  --accent-inactive: #6e7681;        /* disabled primary: neutral grey; white label 4.59:1; boundary 2.76:1 vs the dark surface (disabled controls are exempt from WCAG 1.4.11; raising it would push the label under 4.5:1) */
   --accent-inactive-gradient: linear-gradient(90deg, #6e7681 55%, #636b74);
 }
 
