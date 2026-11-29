@@ -18,7 +18,7 @@ import { pageTalkSteps } from "./story/StoryPanel";
 // Held (suppress) while the session loads, and given mode={null} when /api/auth/config has not answered or failed, so a live build never flashes MOCK
 // and no "Got it" is spent on a mode the page does not know.
 const MODE_LINES = {
-  mock: "The sign-in, the access tokens (signed by an in-process mock issuer, not PingFederate) and every tool backend are made up here, and nothing leaves this machine, except the Privilege gateway card, which makes one real call through the SE gateway when you press it and its gateway settings are present. The Cedar decisions are real.",
+  mock: "The sign-in, the access tokens (signed by an in-process mock issuer, not PingFederate) and every tool backend are made up here, and nothing leaves this machine, except the Privilege gateway card, which makes its real call through the SE gateway each time a page loads (and on its Run button) when its gateway settings are present. The Cedar decisions are real.",
   real: "Live: sign-in and Bearer access tokens are checked against the PingFederate you configured, and only that server (and the Privilege gateway door, if its settings are present) is contacted. The Cedar decisions are this lab's own, not Privilege's, and tool backends are still mocks; whether your PingFederate puts groups and an object-valued act in access tokens is UNVERIFIED.",
 };
 const THEME_KEY = "privdemo.theme";

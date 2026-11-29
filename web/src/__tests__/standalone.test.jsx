@@ -32,6 +32,7 @@ describe("Mock/Live toggle and the Real-or-mock modal, in the shell of every pag
     expect(modal).toHaveTextContent("MOCK");
     expect(modal).toHaveTextContent(/signed by an in-process mock issuer, not PingFederate/);
     expect(modal).toHaveTextContent(/nothing leaves this machine, except the Privilege gateway card/);
+    expect(modal).toHaveTextContent(/each time a page loads/);
     expect(modal).toHaveTextContent(/The Cedar decisions are real/);
     expect(screen.queryByTestId("mode-banner")).toBeNull();
     expect(document.querySelector("[data-testid=mode-banner], .shell > .banner")).toBeNull();
