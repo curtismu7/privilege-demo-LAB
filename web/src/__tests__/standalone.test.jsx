@@ -31,7 +31,7 @@ describe("Mock/Live toggle and the Real-or-mock modal, in the shell of every pag
     expect(modal).toHaveAttribute("data-mode", "mock");
     expect(modal).toHaveTextContent("MOCK");
     expect(modal).toHaveTextContent(/signed by an in-process mock issuer, not PingFederate/);
-    expect(modal).toHaveTextContent(/nothing leaves this machine/);
+    expect(modal).toHaveTextContent(/nothing leaves this machine, except the Privilege gateway card/);
     expect(modal).toHaveTextContent(/The Cedar decisions are real/);
     expect(screen.queryByTestId("mode-banner")).toBeNull();
     expect(document.querySelector("[data-testid=mode-banner], .shell > .banner")).toBeNull();
@@ -45,13 +45,15 @@ describe("Mock/Live toggle and the Real-or-mock modal, in the shell of every pag
     expect(modal).toHaveAttribute("data-mode", "real");
     expect(modal).toHaveTextContent("REAL");
     expect(modal).toHaveTextContent(/^REALLive:/);
-    expect(modal).toHaveTextContent(/Tool backends are still mocks/);
+    expect(modal).toHaveTextContent(/Privilege gateway door/);
+    expect(modal).toHaveTextContent(/Cedar decisions are this lab's own/);
+    expect(modal).toHaveTextContent(/tool backends are still mocks/);
     expect(modal).toHaveTextContent(/UNVERIFIED/);
   });
-  it("is there with no session at all (the default context is mock)", () => {
+  it("with no session at all (no config yet, or /api/auth/config failed) the toggle is there and the modal stays away: it never claims a mode it does not know", () => {
     render(<AppShell />);
     expect(screen.getByTestId("mode-select")).toBeInTheDocument();
-    expect(screen.getByTestId("mode-modal")).toHaveAttribute("data-mode", "mock");
+    expect(screen.queryByTestId("mode-modal")).toBeNull();
   });
   it("stays off while the session is still loading, then opens on the mode the server reports (no MOCK flash on a live build)", async () => {
     mockApi({ "GET /api/auth/config": live, "GET /api/session": { me: null } });
