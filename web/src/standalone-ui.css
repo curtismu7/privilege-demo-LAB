@@ -50,14 +50,14 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --bg: #051727;
-    --surface: #172033;
-    --surface-2: #0f2236;
+    --bg: #0b2238;
+    --surface: #1b3450;
+    --surface-2: #142c45;
     --text: #fcfcfc;
     --text-body: #e0e2e4;
-    --muted: #909ea4;          /* 5.9:1 on surface */
-    --border: #909ea4;         /* 5.9:1 on surface */
-    --primary-edge: #909ea4;
+    --muted: #a3b0b6;          /* 5.7:1 on surface */
+    --border: #a3b0b6;         /* 5.7:1 on surface */
+    --primary-edge: #a3b0b6;
     --status-warn: #f0b34c;
     --status-info: #8fbcff;
     --shadow-ink: rgba(0, 0, 0, 0.5);
@@ -70,14 +70,14 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #051727;
-  --surface: #172033;
-  --surface-2: #0f2236;
+  --bg: #0b2238;
+  --surface: #1b3450;
+  --surface-2: #142c45;
   --text: #fcfcfc;
   --text-body: #e0e2e4;
-  --muted: #909ea4;
-  --border: #909ea4;
-  --primary-edge: #909ea4;
+  --muted: #a3b0b6;
+  --border: #a3b0b6;
+  --primary-edge: #a3b0b6;
   --status-warn: #f0b34c;
   --status-info: #8fbcff;
   --shadow-ink: rgba(0, 0, 0, 0.5);
