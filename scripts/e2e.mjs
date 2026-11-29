@@ -105,7 +105,11 @@ try {
     eq(await page.getByTestId('mode-banner').count(), 0, 'old banner elements');
     await page.getByTestId('mode-modal-ok').click();
     eq(await modal.count(), 0, 'the modal after Got it');
+    // The modal is held until /api/auth/config answers: wait for that response (and the network to settle) before counting it.
+    const configAnswered = page.waitForResponse((r) => r.url().includes('/api/auth/config'));
     await page.reload();
+    await configAnswered;
+    await page.waitForLoadState('networkidle');
     await page.getByTestId('mode-select').waitFor();
     eq(await modal.count(), 0, 'the modal after a reload in the same session');
     await ctx.close();

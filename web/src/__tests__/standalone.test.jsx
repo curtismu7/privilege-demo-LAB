@@ -31,9 +31,9 @@ describe("Mock/Live toggle and the Real-or-mock modal, in the shell of every pag
     expect(modal).toHaveAttribute("data-mode", "mock");
     expect(modal).toHaveTextContent("MOCK");
     expect(modal).toHaveTextContent(/signed by an in-process mock issuer, not PingFederate/);
-    expect(modal).toHaveTextContent(/nothing leaves this machine, except the Privilege gateway card/);
-    expect(modal).toHaveTextContent(/each time a page loads/);
-    expect(modal).toHaveTextContent(/The Cedar decisions are real/);
+    expect(modal).toHaveTextContent(/nothing leaves this machine\. The one exception is the Privilege gateway card/);
+    expect(modal).toHaveTextContent(/calls your configured gateway with an agent key on every page load and on its Run button/);
+    expect(modal).not.toHaveTextContent(/SE gateway/);
     expect(screen.queryByTestId("mode-banner")).toBeNull();
     expect(document.querySelector("[data-testid=mode-banner], .shell > .banner")).toBeNull();
     fireEvent.click(screen.getByTestId("mode-modal-ok"));
@@ -45,8 +45,8 @@ describe("Mock/Live toggle and the Real-or-mock modal, in the shell of every pag
     const modal = screen.getByTestId("mode-modal");
     expect(modal).toHaveAttribute("data-mode", "real");
     expect(modal).toHaveTextContent("REAL");
-    expect(modal).toHaveTextContent(/^REALLive:/);
-    expect(modal).toHaveTextContent(/Privilege gateway door/);
+    expect(modal).toHaveTextContent(/^REALLive: Bearer access tokens, and sign-in when PF_AUTH_CLIENT_ID is set, are checked against the PingFederate you configured/);
+    expect(modal).toHaveTextContent(/your configured gateway \(PDG_GW_\*\)/);
     expect(modal).toHaveTextContent(/Cedar decisions are this lab's own/);
     expect(modal).toHaveTextContent(/tool backends are still mocks/);
     expect(modal).toHaveTextContent(/UNVERIFIED/);

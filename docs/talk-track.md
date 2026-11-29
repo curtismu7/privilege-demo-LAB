@@ -3,7 +3,7 @@
 About 10 minutes. The point: an AI agent's tool calls pass one door. Policy decides at that door, a person stays in the loop for
 the risky call, and every hop is on the record. Nothing here needs a real tenant.
 
-Use **Mock** to rehearse or when you have no PingFederate (nothing leaves the laptop). Use **Live** only to show your own
+Use **Mock** to rehearse or when you have no PingFederate (nothing leaves the laptop, except the Privilege gateway card when its `PDG_GW_*` settings are set: it calls your configured gateway on every page load). Use **Live** only to show your own
 PingFederate's access tokens. Say which one is on: the MOCK or REAL modal that opens the page does, and the mode toggle stays on screen in presenter mode.
 The Cedar decisions are real in both. The people, groups and tool backends are invented.
 

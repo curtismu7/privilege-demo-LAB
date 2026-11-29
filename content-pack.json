@@ -70,7 +70,7 @@
     {
       "id": "mock-live",
       "term": "Mock and Live",
-      "definition": "Mock mode runs the sign-in, the access tokens (signed by an in-process mock issuer) and every tool backend inside the app, and nothing leaves the machine. Live mode verifies Bearer access tokens from your own PingFederate. The Cedar decisions are real in both."
+      "definition": "Mock mode runs the sign-in, the access tokens (signed by an in-process mock issuer) and every tool backend inside the app, and nothing leaves the machine, except the Privilege gateway card, which calls your configured gateway when its settings are set. Live mode verifies Bearer access tokens from your own PingFederate. The Cedar decisions are real in both."
     },
     {
       "id": "workspace",
