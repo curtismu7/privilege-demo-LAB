@@ -1,4 +1,4 @@
-// The standalone-family rules in the page: Mock/Live toggle and banner on every page, presenter mode, workspace id, customer.config,
+// The standalone-family rules in the page: Mock/Live toggle on every page, the Real-or-mock modal, presenter mode, workspace id, customer.config,
 // the mock token, and the CSS standard. Server-side halves of each rule are tested in server/test/app.
 import fs from "node:fs";
 import path from "node:path";
@@ -20,28 +20,54 @@ const mock = { idp: "local-mock", mode: "mock", mockAvailable: true, bearer: tru
 const live = { idp: "pf", mode: "live", mockAvailable: false, bearer: true, liveReady: true };
 const shell = (config, extra = {}) => renderAs(<AppShell><p>page</p></AppShell>, { config, ...extra });
 
-beforeEach(() => { localStorage.clear(); });
-afterEach(() => { setPresenter(false); vi.unstubAllGlobals(); delete document.documentElement.dataset.theme; });
+beforeEach(() => { localStorage.clear(); sessionStorage.clear(); });
+afterEach(() => { sessionStorage.clear(); setPresenter(false); vi.unstubAllGlobals(); delete document.documentElement.dataset.theme; });
 
-describe("Mock/Live toggle and banner, in the header of every page", () => {
-  it("shows the current mode in the toggle and in the banner (mock)", () => {
+describe("Mock/Live toggle and the Real-or-mock modal, in the shell of every page", () => {
+  it("shows the current mode in the toggle and a MOCK modal (mock); Got it closes it; the old banner is gone", () => {
     shell(mock);
     expect(screen.getByTestId("mode-select")).toHaveValue("mock");
-    const banner = screen.getByTestId("mode-banner");
-    expect(banner).toHaveAttribute("data-state", "mock");
-    expect(banner).toHaveTextContent(/Mock mode, simulated/);
-    expect(banner).toHaveTextContent(/nothing leaves this machine/);
+    const modal = screen.getByTestId("mode-modal");
+    expect(modal).toHaveAttribute("data-mode", "mock");
+    expect(modal).toHaveTextContent("MOCK");
+    expect(modal).toHaveTextContent(/signed by an in-process mock issuer, not PingFederate/);
+    expect(modal).toHaveTextContent(/nothing leaves this machine\. The one exception is the Privilege gateway card/);
+    expect(modal).toHaveTextContent(/calls your configured gateway with an agent key on every page load and on its Run button/);
+    expect(modal).not.toHaveTextContent(/SE gateway/);
+    expect(screen.queryByTestId("mode-banner")).toBeNull();
+    expect(document.querySelector("[data-testid=mode-banner], .shell > .banner")).toBeNull();
+    fireEvent.click(screen.getByTestId("mode-modal-ok"));
+    expect(screen.queryByTestId("mode-modal")).toBeNull();
   });
-  it("shows live in the toggle and in the banner (live), with the UNVERIFIED label", () => {
+  it("shows live in the toggle and a REAL modal (live), with the UNVERIFIED label and the mock-backends hedge", () => {
     shell(live);
     expect(screen.getByTestId("mode-select")).toHaveValue("real");
-    expect(screen.getByTestId("mode-banner")).toHaveAttribute("data-state", "live");
-    expect(screen.getByTestId("mode-banner")).toHaveTextContent(/UNVERIFIED/);
+    const modal = screen.getByTestId("mode-modal");
+    expect(modal).toHaveAttribute("data-mode", "real");
+    expect(modal).toHaveTextContent("REAL");
+    expect(modal).toHaveTextContent(/^REALLive: Bearer access tokens, and sign-in when PF_AUTH_CLIENT_ID is set, are checked against the PingFederate you configured/);
+    expect(modal).toHaveTextContent(/your configured gateway \(PDG_GW_\*\)/);
+    expect(modal).toHaveTextContent(/Cedar decisions are this lab's own/);
+    expect(modal).toHaveTextContent(/tool backends are still mocks/);
+    expect(modal).toHaveTextContent(/UNVERIFIED/);
   });
-  it("is there with no session at all (the default context is mock)", () => {
+  it("with no session at all (no config yet, or /api/auth/config failed) the toggle is there and the modal stays away: it never claims a mode it does not know", () => {
     render(<AppShell />);
     expect(screen.getByTestId("mode-select")).toBeInTheDocument();
-    expect(screen.getByTestId("mode-banner")).toHaveAttribute("data-state", "mock");
+    expect(screen.queryByTestId("mode-modal")).toBeNull();
+  });
+  it("stays off while the session is still loading, then opens on the mode the server reports (no MOCK flash on a live build)", async () => {
+    mockApi({ "GET /api/auth/config": live, "GET /api/session": { me: null } });
+    render(<SessionProvider><AppShell /></SessionProvider>);
+    expect(screen.queryByTestId("mode-modal")).toBeNull();
+    expect(await screen.findByTestId("mode-modal")).toHaveAttribute("data-mode", "real");
+  });
+  it("a MOCK dismissal does not hide REAL when the mode switches to live in the same session", () => {
+    const { rerender, session } = shell(mock);
+    fireEvent.click(screen.getByTestId("mode-modal-ok"));
+    expect(screen.queryByTestId("mode-modal")).toBeNull();
+    rerender(<SessionContext.Provider value={{ ...session, config: live }}><AppShell><p>page</p></AppShell></SessionContext.Provider>);
+    expect(screen.getByTestId("mode-modal")).toHaveAttribute("data-mode", "real");
   });
   it("asks the server to switch, and shows the fix when live is refused", async () => {
     const setMode = vi.fn(async () => ({ ok: false, status: 409, data: { error: "live_not_configured", liveFix: "Set PF_URL and PF_AUDIENCE in ~/Development/.env, then restart." } }));
@@ -73,14 +99,15 @@ describe("Mock/Live toggle and banner, in the header of every page", () => {
 });
 
 describe("presenter mode", () => {
-  it("hides the nav, keeps the toggle and the banner, opens the talk track, and Esc leaves", () => {
+  it("hides the nav, keeps the toggle, opens the talk track, and Esc leaves (the modal is not shown again in the same session)", () => {
     renderAs(<AppShell><LearnPage /></AppShell>, { config: mock });
+    fireEvent.click(screen.getByTestId("mode-modal-ok"));
     expect(screen.getByRole("navigation", { name: "Site" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Presenter" }));
     expect(document.documentElement.dataset.presenter).toBe("on");
     expect(screen.queryByRole("navigation", { name: "Site" })).toBeNull();
     expect(screen.getByTestId("mode-select")).toBeInTheDocument();
-    expect(screen.getByTestId("mode-banner")).toBeInTheDocument();
+    expect(screen.queryByTestId("mode-modal")).toBeNull();
     expect(screen.getByRole("button", { name: "Exit present (Esc)" })).toHaveAttribute("aria-pressed", "true");
     fireEvent.keyDown(window, { key: "Escape" });
     expect(document.documentElement.dataset.presenter).toBeUndefined();

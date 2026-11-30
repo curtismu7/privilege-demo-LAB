@@ -6,7 +6,7 @@
   --pcard-box: var(--surface, #fff);
   --pcard-text: var(--text, #16181f);
   --pcard-muted: var(--muted, #555);
-  --pcard-error: var(--ping-red, #d20e0f);
+  --pcard-error: var(--danger-text, #aa0005);
   --pcard-box-dark: var(--box-dark, #16181f);
   --pcard-on-box: var(--on-box, #fcfcfc);
 }

@@ -55,6 +55,11 @@ try {
     try { browser = await chromium.launch(opts); break; } catch { /* try the next */ }
   }
   if (!browser) throw new Error('no browser found. Fix: npx playwright install chromium (or install Google Chrome)');
+  // Real-or-mock modal (shared mode-modal): every context and page below starts with it dismissed, so it never covers a click.
+  // The first step uses the unpatched newContext to check the modal itself.
+  const freshContext = browser.newContext.bind(browser);
+  const dismissModal = () => { try { sessionStorage.setItem('privdemo-mode-seen-mock', '1'); sessionStorage.setItem('privdemo-mode-seen-real', '1'); } catch { /* none */ } };
+  browser.newContext = async (o) => { const c = await freshContext(o); await c.addInitScript(dismissModal); return c; };
   const newUser = async (persona, label) => {
     const ctx = await browser.newContext({ viewport: { width: 1200, height: 900 } });
     const page = await ctx.newPage();
@@ -89,6 +94,27 @@ try {
   }
 
   // ---- S04: two of three tools (Mary, analyst) ----
+  await step('the Real-or-mock modal opens a fresh session on MOCK, there is no old banner, Got it closes it, and a reload does not bring it back', async () => {
+    const ctx = await freshContext({ viewport: { width: 1200, height: 900 } });
+    const page = await ctx.newPage();
+    await page.goto(`${BASE}/`);
+    const modal = page.getByTestId('mode-modal');
+    await modal.waitFor();
+    eq(await modal.getAttribute('data-mode'), 'mock', 'the modal mode');
+    has(await modal.innerText(), 'MOCK', 'the modal says');
+    eq(await page.getByTestId('mode-banner').count(), 0, 'old banner elements');
+    await page.getByTestId('mode-modal-ok').click();
+    eq(await modal.count(), 0, 'the modal after Got it');
+    // The modal is held until /api/auth/config answers: wait for that response (and the network to settle) before counting it.
+    const configAnswered = page.waitForResponse((r) => r.url().includes('/api/auth/config'));
+    await page.reload();
+    await configAnswered;
+    await page.waitForLoadState('networkidle');
+    await page.getByTestId('mode-select').waitFor();
+    eq(await modal.count(), 0, 'the modal after a reload in the same session');
+    await ctx.close();
+  });
+
   await step('S04 Mary gets Search and Ticketing, not Payments or Booking', async () => {
     const mary = await newUser('Mary', 'Mary');
     let r = await call(mary.page, 'search_flights', { query: 'SFO to JFK' });
