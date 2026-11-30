@@ -35,6 +35,9 @@ let browser;
 try {
   for (const opts of [{}, { channel: 'chromium' }, { channel: 'chrome' }]) { try { browser = await chromium.launch(opts); break; } catch { /* next */ } }
   if (!browser) throw new Error('no browser found. Fix: npx playwright install chromium');
+  // Real-or-mock modal (shared mode-modal): pre-dismissed, so it never covers a click.
+  const newPage = browser.newPage.bind(browser);
+  browser.newPage = async (o) => { const p = await newPage(o); await p.addInitScript(() => { try { sessionStorage.setItem('privdemo-mode-seen-mock', '1'); sessionStorage.setItem('privdemo-mode-seen-real', '1'); } catch { /* none */ } }); return p; };
   const code = fs.readFileSync(detector, 'utf8');
   for (const [name, width, height] of [['desktop', 1400, 900], ['tablet', 900, 800], ['phone', 375, 800]]) {
     const page = await browser.newPage({ viewport: { width, height } });

@@ -10,9 +10,9 @@ The default story is **AirGuard Airlines**, a fictional airline (the `airlines` 
 
 ## What is simulated
 
-- **Mock mode** (the default): everything runs in the app, offline. The sign-in is a persona picker with no password; the access tokens are signed by an in-process **mock issuer** (not PingFederate) and are shown whole and labelled mock; every tool backend returns made-up results. A network guard opens no socket, so nothing leaves the machine. The Cedar decisions, the approvals and the trace are real.
+- **Mock mode** (the default): everything runs in the app, offline. The sign-in is a persona picker with no password; the access tokens are signed by an in-process **mock issuer** (not PingFederate) and are shown whole and labelled mock; every tool backend returns made-up results. A network guard opens no socket, so nothing leaves the machine, except the Privilege gateway card, which calls your configured gateway (`PDG_GW_*`) on every page load and on its Run button when those settings are set (see [security notes](docs/security.md)). The Cedar decisions, the approvals and the trace are real.
 - **Live mode** (owner-run): `Authorization: Bearer` access tokens are verified against the JWKS of the PingFederate you name (`PF_URL`, `PF_AUDIENCE`), and only that origin is contacted (https, no redirects, time cap). Tool backends are still mocks. Not verified against a real PingFederate: whether it puts a `groups` array and an object-valued `act` in access tokens. That is UNVERIFIED and has to be confirmed there; a token with no `groups` claim is refused.
-- The banner under the header says which mode is on, on every page and in presenter mode. A vertical pack (`PACK=utility`) adds a standing notice that its groups are invented and its backends are mocks.
+- A MOCK or REAL modal opens the page and says which mode is on (again when you switch; Live is shown as REAL). A vertical pack (`PACK=utility`) adds a standing notice that its groups are invented and its backends are mocks.
 
 ## Run from a clone
 
@@ -65,7 +65,7 @@ Docker host port: `HOST_PORT` (default 4510), always published on 127.0.0.1.
 
 ## Mock and live modes
 
-The **Mock / Live** toggle is in the header on every page, presenter mode included, and shows the current mode. The banner shows the same mode.
+The **Mock / Live** toggle is in the header on every page, presenter mode included, and shows the current mode. The modal that opens the page shows the same mode.
 
 - Switching to Live needs `PF_URL` and `PF_AUDIENCE`; without them the toggle says so and stays on Mock. In Live mode there is no persona picker: callers send `Authorization: Bearer <access token>` to `POST /mcp` or the `/api` routes.
 - In Mock mode the Tool console has **Get a mock token**: a token for the signed-in person (optionally with `act` set to the agent), signed by the mock issuer, to try `POST /mcp` from a terminal. `/mcp` accepts only mock tokens in Mock mode and only PingFederate tokens in Live mode.
@@ -74,7 +74,7 @@ The **Mock / Live** toggle is in the header on every page, presenter mode includ
 
 Workspaces (rule 13): the header names the current workspace (default `default`). Each workspace has its own policies, approvals, drift state, trace, audit log and sign-in; the API takes it as the `X-Workspace` header. Reset clears only the current workspace.
 
-**Presenter mode** (the Presenter button, or `?presenter=1`; Esc leaves): the nav steps back, the text grows, the talk track opens on each page, and the mode toggle and banner stay.
+**Presenter mode** (the Presenter button, or `?presenter=1`; Esc leaves): the nav steps back, the text grows, the talk track opens on each page, and the mode toggle stays.
 
 ## Health, doctor and reset
 
