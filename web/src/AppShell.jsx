@@ -29,7 +29,8 @@ export const PAGES = [
 ];
 const currentPage = () => {
   const p = window.location.pathname;
-  return PAGES.slice(1).find(([href]) => p === href || p.startsWith(`${href}/`))?.[0] || "/";
+  // Every page except the sign-in fallback ("/") can be current: /agent is the landing view now.
+  return PAGES.filter(([href]) => href !== "/").find(([href]) => p === href || p.startsWith(`${href}/`))?.[0] || "/";
 };
 
 function initialTheme() {

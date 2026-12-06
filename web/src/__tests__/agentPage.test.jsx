@@ -1,3 +1,4 @@
+import React from "react";
 // The agent chat drives the lab (rule 31, sweep §5): /agent is a page, listed first, whose chat is
 // the conversational front door. The chat rides the signed-in session; an anonymous ask is refused
 // with a pointer to the sign-in page (never a guess). Server behavior is pinned in server chat tests.
@@ -33,13 +34,28 @@ beforeEach(() => {
 });
 
 describe("the agent chat drives the lab (rule 31, sweep §5)", () => {
-  it("the agent page renders the chat panel as the first thing on the page", async () => {
+  it("the agent page renders the chat panel as the FIRST thing on the page", async () => {
     render(<SessionProvider><AgentPage /></SessionProvider>);
     const chat = await screen.findByTestId("chat-panel");
     const main = document.querySelector("main");
     const kids = [...main.children];
     expect(kids.indexOf(chat)).toBeGreaterThan(-1);
     expect(within(chat).getByTestId("chat-note")).toHaveTextContent(/SIMULATED/i);
+  });
+
+  it("the panel's mode follows /api/chat/meta: Real when the agent is configured", async () => {
+    chatBody = { mode: "mock", reply: "x", ok: true, run: null };
+    // The meta fetch goes through the same mocked api(): answer configured BEFORE the render.
+    api.mockImplementation(async (url, opts = {}) => {
+      const json = (body, status = 200) => ({ ok: status < 400, status, data: body });
+      if (url === "/api/chat/meta") return json({ mode: "mock", agent: { configured: true, model: "claude-sonnet-5-5", reason: null }, limits: { messageChars: 2000 } });
+      if (url === "/api/chat") return json(chatBody, chatStatus);
+      if (url === "/api/tools") return json({ tools: [{ name: "book_fare" }] });
+      return json({}, 200);
+    });
+    render(<SessionProvider><AgentPage /></SessionProvider>);
+    const chip = await screen.findByTestId("chat-mode-chip");
+    expect(chip).toHaveTextContent(/REAL AGENT/i);
   });
 
   it("a starter sends and the reply quotes the outcome and rule with the run chip", async () => {

@@ -40,8 +40,11 @@ export default function AgentPage() {
   const pack = usePack();
   const castName = useCastName();
   const name = me?.name ?? PERSONAS[me?.persona]?.name ?? null;
+  // The panel's mode comes from /api/chat/meta: Mock until the Real loop is configured. The kit
+  // fetches meta itself for the key-missing how-to; this drives the chip and note.
+  const [meta, setMeta] = useState(null);
+  useEffect(() => { api("/api/chat/meta").then((r) => setMeta(r.ok ? r.data : null)).catch(() => setMeta(null)); }, []);
   // The persona's name lands in the greeting; the chat itself rides the session like the console.
-  const agentName = pack.id === "generic" ? "Dot" : "Dot";
   return (
     <main className="page">
       <h1>Agent</h1>
@@ -51,7 +54,7 @@ export default function AgentPage() {
           : <>Dot is the travel agent this demo acts for. Sign in as a persona (the <a href="/">Sign in</a> page) and every call here rides that session's policy.</>}
       </p>
       <ChatPanel
-        mode={me ? "mock" : "mock"}
+        mode={meta?.agent?.configured ? "real" : "mock"}
         starters={CHAT_STARTERS}
         note={CHAT_NOTE}
         onSend={chatSend}

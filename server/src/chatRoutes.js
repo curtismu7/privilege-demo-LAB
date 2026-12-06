@@ -8,10 +8,11 @@
 // variable named, and Mock keeps working. No Privilege name is changed by any of this.
 import { mockTurn } from './chatMock.js';
 import { agentConfig, AgentError, AGENT_LIMITS } from './chatAgent.js';
+import Anthropic from '@anthropic-ai/sdk';
 
 const ENV_PREFIX = 'PRIVILEGE_DEMO';
 
-export function mountChat(app, { getMode, env = process.env, authed, runToolCall, tools }) {
+export function mountChat(app, { getMode, env = process.env, authed, runToolCall, tools, netguardFetch }) {
   const mode = () => (getMode ? getMode() : 'mock');
   const door = (req, { tool, args, asAgent }) => {
     req.body = { tool, args, ...(asAgent ? { asAgent: true } : {}) };
@@ -41,9 +42,19 @@ export function mountChat(app, { getMode, env = process.env, authed, runToolCall
     const cfg = agentConfig(env, { envPrefix: ENV_PREFIX });
     if (!cfg.configured) return res.status(503).json({ error: 'agent_not_configured', message: cfg.reason });
     // Real: the shared loop with the lab's one tool — the same runToolCall door, this caller's session.
+    // The model origin is reachable only through the lab's netguard: an SDK subclass whose fetch is
+    // the netguard's fetchImpl (the vendored turn() accepts opts.sdk and constructs it with
+    // ({ apiKey, timeout, maxRetries }); we add the netguard-routed fetch). In Mock the netguard
+    // refuses the model origin before any socket, so Mock stays zero-outbound.
+    const NetguardSdk = netguardFetch
+      ? class extends Anthropic {
+          constructor(opts) { super({ ...opts, fetch: netguardFetch }); }
+        }
+      : undefined;
     try {
       const out = await import('./chatAgent.js').then(({ turn }) => turn({ message: req.body?.message, history: req.body?.history }, {
         env, envPrefix: ENV_PREFIX,
+        ...(NetguardSdk ? { sdk: NetguardSdk } : {}),
         system: 'You are Dot, a travel agent at the airline in this demo. Put tool calls through the enforcement point and report exactly what it decided. Never claim an approval you did not receive: a held call is decided by a person on the Approvals page.',
         runTool: {
           name: 'tools_call',
