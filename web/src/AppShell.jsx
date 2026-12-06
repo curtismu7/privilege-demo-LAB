@@ -24,7 +24,7 @@ const MODE_LINES = {
 const THEME_KEY = "privdemo.theme";
 const THEMES = [["auto", "Auto"], ["light", "Light"], ["dark", "Dark"]];
 export const PAGES = [
-  ["/", "Sign in"], ["/policies", "AI Policies"], ["/console", "Tool console"], ["/approvals", "Approvals"],
+  ["/agent", "Agent"], ["/", "Sign in"], ["/policies", "AI Policies"], ["/console", "Tool console"], ["/approvals", "Approvals"],
   ["/trace", "Trace"], ["/learn", "Learn"], ["/diagram", "Diagram"],
 ];
 const currentPage = () => {

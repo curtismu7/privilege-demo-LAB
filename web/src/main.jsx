@@ -13,11 +13,13 @@ import "@fontsource/ibm-plex-mono/600.css";
 import "./standalone-ui.css";
 import "./components/JsonPane.css";
 import "./components/VerifyMark.css";
+import "./chat-agent/chat-agent.css";
 import "./app.css";
 import AppShell from "./AppShell";
 import { SessionProvider } from "./session";
 import { initPresenter } from "./presenter";
 import HomePage from "./pages/HomePage";
+import AgentPage from "./pages/AgentPage";
 import PoliciesPage from "./pages/PoliciesPage";
 import ConsolePage from "./pages/ConsolePage";
 import ApprovalsPage from "./pages/ApprovalsPage";
@@ -28,7 +30,7 @@ import "./top-menu/top-menu.css";
 import GatewayCheckCard from "./privilege-check/GatewayCheckCard.jsx";
 
 // No router: the page is picked by path (the server answers every path with index.html).
-const ROUTES = { "/policies": PoliciesPage, "/console": ConsolePage, "/approvals": ApprovalsPage, "/trace": TracePage, "/learn": LearnPage, "/diagram": DiagramPage };
+const ROUTES = { "/agent": AgentPage, "/policies": PoliciesPage, "/console": ConsolePage, "/approvals": ApprovalsPage, "/trace": TracePage, "/learn": LearnPage, "/diagram": DiagramPage };
 const Page = ROUTES[window.location.pathname.replace(/\/+$/, "")] || HomePage;
 initPresenter();
 
