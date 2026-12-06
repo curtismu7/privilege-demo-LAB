@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import request from 'supertest';
-import { describe, expect, it, beforeAll } from 'vitest';
+import { describe, expect, it, beforeAll, vi } from 'vitest';
 import { config } from '../../src/config.js';
 import { mockApp, signedIn } from './helpers.js';
 
@@ -121,7 +121,10 @@ describe('mock chat drives the PEP as Dot', () => {
   });
 
   it('the chat mode follows the agent config, not the lab mode: a key turns Real on in mock AND live lab modes', async () => {
-    const ctx = mockApp();
+    // fetchImpl is a stub: the Real turn's model call must go through the netguard and fail there
+    // (the key is fake), never reaching the real network — the test stays hermetic.
+    const refused = vi.fn(async () => { throw new Error('no network in tests'); });
+    const ctx = mockApp({}, { fetchImpl: refused });
     process.env.PRIVILEGE_DEMO_ANTHROPIC_API_KEY = 'sk-plant-for-the-test';
     try {
       // meta reports the chat mode (real) even though the lab stays mock:
@@ -129,16 +132,18 @@ describe('mock chat drives the PEP as Dot', () => {
       expect(meta.body.mode).toBe('real');
       expect(meta.body.labMode).toBe('mock');
       expect(meta.body.agent.configured).toBe(true);
-      // A signed-in ask in a mock lab runs the Real loop: without a live model it answers 502
-      // agent_model_error (the netguard refuses the model origin; the lab stays zero-outbound).
+      // A signed-in ask in a mock lab runs the Real loop: the netguard allows the model origin for
+      // the turn, the stub fetch (the netguard's realFetch) throws, and the loop answers 502
+      // agent_model_error. The attempt is counted; the lab made no real network call.
       const mark = await signedIn(ctx, 'mark');
       const res = await chat(mark, 'Book me a normal fare');
       expect(res.status).toBe(502);
       expect(res.body.error).toBe('agent_model_error');
-      // And the netguard counters show the call went through the netguard (its honest job: count
-      // real attempts) and did not bypass it — the fetch is the netguard's.
+      // The netguard counters show the call went through the netguard (its honest job: count real
+      // attempts) and did not bypass it — the fetch is the netguard's.
       const ng = ctx.app.locals.netguard;
       expect(ng.stats().realAttempts).toBeGreaterThan(0);
+      expect(refused).toHaveBeenCalled();
       // The turn-scoped allowance is released: a netguard self-test afterwards sees no open door.
       const st = await ng.selfTest();
       expect(st.ok).toBe(true);
