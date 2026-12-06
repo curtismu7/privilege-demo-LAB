@@ -14,6 +14,7 @@ export function createNetguard({ mode, liveOrigin, realFetch = globalThis.fetch,
   // Extra origins Real mode may reach (the gateway door origin). Empty in mock-only deployments.
   const extraOrigins = new Set();
   const addAllowedOrigin = (origin) => { try { extraOrigins.add(new URL(origin).origin); } catch { /* ignore */ } };
+  const removeAllowedOrigin = (origin) => { try { extraOrigins.delete(new URL(origin).origin); } catch { /* ignore */ } };
   const extraAllowed = (target) => extraOrigins.has(target.origin);
 
   async function fetchImpl(url, init = {}) {
@@ -46,5 +47,5 @@ export function createNetguard({ mode, liveOrigin, realFetch = globalThis.fetch,
     return { ok: checks.every((c) => c.ok), checks };
   }
 
-  return { fetchImpl, addAllowedOrigin, selfTest, stats: () => ({ ...stats }) };
+  return { fetchImpl, addAllowedOrigin, removeAllowedOrigin, selfTest, stats: () => ({ ...stats }) };
 }

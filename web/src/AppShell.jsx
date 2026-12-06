@@ -24,12 +24,13 @@ const MODE_LINES = {
 const THEME_KEY = "privdemo.theme";
 const THEMES = [["auto", "Auto"], ["light", "Light"], ["dark", "Dark"]];
 export const PAGES = [
-  ["/", "Sign in"], ["/policies", "AI Policies"], ["/console", "Tool console"], ["/approvals", "Approvals"],
+  ["/agent", "Agent"], ["/", "Sign in"], ["/policies", "AI Policies"], ["/console", "Tool console"], ["/approvals", "Approvals"],
   ["/trace", "Trace"], ["/learn", "Learn"], ["/diagram", "Diagram"],
 ];
 const currentPage = () => {
   const p = window.location.pathname;
-  return PAGES.slice(1).find(([href]) => p === href || p.startsWith(`${href}/`))?.[0] || "/";
+  // Every page except the sign-in fallback ("/") can be current: /agent is the landing view now.
+  return PAGES.filter(([href]) => href !== "/").find(([href]) => p === href || p.startsWith(`${href}/`))?.[0] || "/";
 };
 
 function initialTheme() {

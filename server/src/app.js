@@ -20,6 +20,7 @@ import { readFileSettings, doorConfig as parseDoorConfig, createRealDoor, rule19
 import { pepTrace, gatewayCheckExchanges, stripWire } from './gatewayExchanges.js';
 import { loadCustomerConfig, publicConfig } from './customer.js';
 import { createWorkspaces, validWorkspace, WorkspaceError, DEFAULT_WORKSPACE, WORKSPACE_HEADER } from './workspaces.js';
+import { mountChat } from './chatRoutes.js';
 import { createBackend } from './mcp/backend.js';
 import { createPolicyStore } from './policyStore.js';
 import { createApprovals } from './approvals.js';
@@ -362,23 +363,30 @@ export function createApp({ cfg = config(), now = () => Date.now(), fetchImpl = 
   const STATUS = { allow: 200, hold: 202, deny: 403 };
   const publicOutcome = (o) => { const { traceparent, ...rest } = o; return rest; };
 
-  app.post('/api/tools/call', authed({ trace: true, run: true }, (req, res) => {
+  // The tool-call door the console drives, as a function the chat route calls directly (the chat is
+  // the SAME code path — the PEP and Cedar decide; nothing is reimplemented). Returns the envelope
+  // body the console gets (with exchanges when envelope is true) plus the call's traceparent.
+  const runToolCall = (req, { envelope = true } = {}) => {
     const { tool, args, asAgent, justification } = req.body ?? {};
-    // asAgent: Mark's personal agent (Dot) makes the call, so the token carries act and the call is unattended.
     const claims = asAgent === true ? { ...req.principal.claims, act: { sub: AGENT.sub } } : req.principal.claims;
     const ws = wsOf(req);
     const out = ws.pep.enforce({ claims, tool, args: args ?? {}, source: req.principal.source, traceparent: req.principal.traceparent, justification });
-    // Rule 27: the run of this call (its decisions are stamped, written and stored once). A recorder that fails never changes the answer.
     const runId = ws.runs.tool({ claims, source: req.principal.source, persona: req.principal.persona, viaFlag: asAgent === true, tool, out });
-    res.set('traceparent', out.traceparent);
+    const shown = { ...publicOutcome(out), ...(envelope && runId ? { runId } : {}) };
+    if (envelope) {
+      const exchanges = [{ step: 1, title: `Tool call: ${typeof tool === 'string' ? tool.slice(0, 80) : 'no tool named'}`, status: 200, trace: pepTrace({ body: req.body ?? null, out: { ...out, ...(runId ? { runId } : {}) }, sub: req.principal.claims.sub, workspace: req.workspaceId }) }];
+      return { body: { ...shown, exchanges }, traceparent: out.traceparent };
+    }
+    return { body: shown, traceparent: out.traceparent };
+  };
+
+  app.post('/api/tools/call', authed({ trace: true, run: true }, (req, res) => {
+    const { body, traceparent } = runToolCall(req, { envelope: req.query.envelope === '1' });
+    res.set('traceparent', traceparent);
     // ?envelope=1 (the web console): always 200 with the outcome in the body, because a Deny is a result and not a failed request.
     // The console also gets "What Privilege did" (Rule 25): this exchange as the simulated gateway handled it, beside the outcome it shows.
-    if (req.query.envelope === '1') {
-      const shown = { ...publicOutcome(out), ...(runId ? { runId } : {}) };
-      const exchanges = [{ step: 1, title: `Tool call: ${typeof tool === 'string' ? tool.slice(0, 80) : 'no tool named'}`, status: 200, trace: pepTrace({ body: req.body ?? null, out: { ...out, ...(runId ? { runId } : {}) }, sub: req.principal.claims.sub, workspace: req.workspaceId }) }];
-      return res.status(200).json({ ...shown, exchanges });
-    }
-    return res.status(STATUS[out.outcome]).json(publicOutcome(out));
+    if (req.query.envelope === '1') return res.status(200).json(body);
+    return res.status(STATUS[body.outcome]).json(body);
   }));
 
   app.post('/mcp', wrap(async (req, res) => {
@@ -568,6 +576,12 @@ export function createApp({ cfg = config(), now = () => Date.now(), fetchImpl = 
 
   // The header "Shelf" button. Before the /api 404 below, and not tied to a web build.
   app.get('/api/shelf', (_req, res) => { res.set('Cache-Control', 'no-store'); res.json(shelfInfo()); }); // the header "Shelf" button
+
+  // The chat (rule 31): the conversational front door. Dot runs the same tool-call door the
+  // console runs (runToolCall — the same function, the same PEP, on the caller's session); the
+  // PEP (Cedar) decides and the chat relays. The chat never signs a persona in (authed is its own
+  // door: an anonymous ask is 401, like the console) and never approves a held call.
+  mountChat(app, { getMode: () => mode(), env: process.env, authed, runToolCall, tools: () => (pack.tools ?? []).map((t) => ({ name: t.name })), netguard });
 
   app.use('/api', (_req, res) => res.status(404).json({ error: 'not_found' }));
 
