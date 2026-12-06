@@ -1,9 +1,10 @@
 // customer.config as the page sees it (GET /api/auth/config -> customer): a name, tagline, default vertical, renamed people and nouns.
 // Story text keeps its {{cast}} tokens; these overrides are applied when it is shown.
 import { useCallback } from "react";
+import { AIRLINE } from "./brand/airlineBrand.js";
 import { useSession } from "./session";
 
-export const DEFAULT_CUSTOMER = { name: "AirGuard Airlines · Privilege demo LAB", tagline: "Policy on every flight", vertical: "airlines", cast: {}, vocabulary: {}, warnings: [] };
+export const DEFAULT_CUSTOMER = { name: `${AIRLINE.name} · Privilege demo LAB`, tagline: "Policy on every flight", vertical: AIRLINE.vertical, cast: {}, vocabulary: {}, warnings: [] };
 
 /** The name for the header and tab title. The airline brand in the default name belongs to the generic pack's airline Story: under any other
  *  pack (the utility pack's power-company story) the default is the lab's own neutral name. A name the customer config sets always wins. */

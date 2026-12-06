@@ -2,6 +2,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { AIRLINE, findRetiredNames } from "../../brand/airlineBrand.js";
 import { fill, fillAll, tokensIn } from "../fill";
 import { DEFAULT_VERTICAL, PAGES_WITH_STORIES, STORIES, VERTICALS, storiesForPage, storyById, verticalById } from "../stories";
 import { validateStory, validateVertical } from "../storySchema";
@@ -41,6 +42,16 @@ describe("shipped data", () => {
         }
       }
     }
+  });
+
+  it("only the airline pack follows AIRLINE; the other packs keep their own brands", () => {
+    const airline = verticalById("airlines");
+    expect(airline.displayName).toBe(AIRLINE.name);
+    expect(airline.vocab.org).toBe(AIRLINE.name);
+    expect(Object.values(airline.cast).every((person) => !findRetiredNames(person.role).length)).toBe(true);
+    expect(findRetiredNames(JSON.stringify([airline, ...STORIES.map((story) => fillAll(story, airline))]))).toEqual([]);
+    expect(verticalById("banking").displayName).toBe("Bank");
+    expect(verticalById("generic").displayName).toBe("Privilege demo LAB");
   });
 
   it("every pack defines the same vocabulary and cast", () => {

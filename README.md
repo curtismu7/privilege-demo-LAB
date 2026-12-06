@@ -6,7 +6,7 @@ Tier: Demo
 Repo: https://github.com/curtismu7/privilege-demo-LAB
 Catalog: D1 "PingOne Privilege (AI gateway)", with Cedar as its AI Policies engine.
 
-The default story is **AirGuard Airlines**, a fictional airline (the `airlines` vertical; `generic`, `banking` and the utility pack stay selectable). Personas: Mark (traveler), Mary (analyst), Priya (approver, travel-agents lead), Dana (admin). Groups: `analysts`, `finance`, `travel-agents`, `admins`. Tools: `search_flights`, `create_ticket`, `pay_invoice`, `book_fare`. The people and groups are invented for the demo. Rename them with `customer.config.json` (see below).
+The default story is **PingAir Airlines**, a fictional airline (the `airlines` vertical; `generic`, `banking` and the utility pack stay selectable). Personas: Mark (traveler), Mary (analyst), Priya (approver, travel-agents lead), Dana (admin). Groups: `analysts`, `finance`, `travel-agents`, `admins`. Tools: `search_flights`, `create_ticket`, `pay_invoice`, `book_fare`. The people and groups are invented for the demo. Rename them with `customer.config.json` (see below).
 
 ## What is simulated
 
@@ -45,7 +45,7 @@ The app reads one settings file, `~/Development/.env` (keep it mode 600), or the
 
 Not in the shared file, set in the environment: `PORT`, `HOST`, `ALLOW_MOCK_SIGNIN`, `LAB_PUBLISH`, `LAB_ALLOWED_HOSTS` (extra host names the app answers to), `CUSTOMER_CONFIG`. See [.env.example](.env.example).
 
-**customer.config.json** (optional, gitignored; start from `customer.config.example.json`) sets a name, a tagline, the default vertical (`airlines`, AirGuard Airlines, unless the file says otherwise), and renames the people (`cast`) and nouns (`vocabulary`). The story text keeps its `{{cast}}` tokens, so it changes with the file. No real customer name belongs in the repo.
+**customer.config.json** (optional, gitignored; start from `customer.config.example.json`) sets a name, a tagline, the default vertical (`airlines`, PingAir Airlines, unless the file says otherwise), and renames the people (`cast`) and nouns (`vocabulary`). The story text keeps its `{{cast}}` tokens, so it changes with the file. A customer-set name or `vocabulary.org` still wins over the shared default, including a colleague's old-brand customization; remove that override to pick up the shared rename. No real customer name belongs in the repo.
 
 ## Ports, and what to do if the port is taken
 

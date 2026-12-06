@@ -1,11 +1,11 @@
 {
   "id": "airlines",
-  "displayName": "AirGuard Airlines",
+  "displayName": "{{brand}}",
   "tagline": "Policy on every flight",
-  "source": "app default (AirGuard Airlines, a fictional airline; no customer data)",
+  "source": "app default ({{brand}}, a fictional airline; no customer data)",
   "brand": { "primary": "#002244", "headerStart": "#002244", "headerEnd": "#1f5fbf" },
   "vocab": {
-    "org": "AirGuard Airlines",
+    "org": "{{brand}}",
     "bookItem": "a $2,400 business-class fare on a long-haul route",
     "searchItem": "flight schedules and fares",
     "ticketItem": "crew-desk tickets",
@@ -15,8 +15,8 @@
   },
   "cast": {
     "mark": { "name": "Mark", "role": "Frequent flyer whose agent rebooks for him" },
-    "mary": { "name": "Mary", "role": "Operations analyst at AirGuard Airlines" },
-    "priya": { "name": "Priya", "role": "Duty supervisor at AirGuard Airlines" },
+    "mary": { "name": "Mary", "role": "Operations analyst at {{brand}}" },
+    "priya": { "name": "Priya", "role": "Duty supervisor at {{brand}}" },
     "dana": { "name": "Dana", "role": "Platform admin" }
   }
 }
