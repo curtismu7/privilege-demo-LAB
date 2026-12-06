@@ -120,6 +120,31 @@ describe('mock chat drives the PEP as Dot', () => {
     expect(JSON.stringify(rec.body)).toMatch(/book_fare/);
   });
 
+  it('the chat mode follows the agent config, not the lab mode: a key turns Real on in mock AND live lab modes', async () => {
+    const ctx = mockApp();
+    process.env.PRIVILEGE_DEMO_ANTHROPIC_API_KEY = 'sk-plant-for-the-test';
+    try {
+      // meta reports the chat mode (real) even though the lab stays mock:
+      const meta = await request(ctx.app).get('/api/chat/meta');
+      expect(meta.body.mode).toBe('real');
+      expect(meta.body.labMode).toBe('mock');
+      expect(meta.body.agent.configured).toBe(true);
+      // A signed-in ask in a mock lab runs the Real loop: without a live model it answers 502
+      // agent_model_error (the netguard refuses the model origin; the lab stays zero-outbound).
+      const mark = await signedIn(ctx, 'mark');
+      const res = await chat(mark, 'Book me a normal fare');
+      expect(res.status).toBe(502);
+      expect(res.body.error).toBe('agent_model_error');
+      // And the netguard counters show the call went through the netguard (its honest job: count
+      // real attempts) and did not bypass it — the fetch is the netguard's.
+      const ng = ctx.app.locals.netguard;
+      expect(ng.stats().realAttempts).toBeGreaterThan(0);
+      // The turn-scoped allowance is released: a netguard self-test afterwards sees no open door.
+      const st = await ng.selfTest();
+      expect(st.ok).toBe(true);
+    } finally { delete process.env.PRIVILEGE_DEMO_ANTHROPIC_API_KEY; }
+  });
+
   it('the chat makes no outbound request: the app netguard counters stay at zero across turns', async () => {
     const ctx = mockApp();
     const ng = ctx.app.locals.netguard;

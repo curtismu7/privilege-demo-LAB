@@ -581,7 +581,7 @@ export function createApp({ cfg = config(), now = () => Date.now(), fetchImpl = 
   // console runs (runToolCall — the same function, the same PEP, on the caller's session); the
   // PEP (Cedar) decides and the chat relays. The chat never signs a persona in (authed is its own
   // door: an anonymous ask is 401, like the console) and never approves a held call.
-  mountChat(app, { getMode: () => mode(), env: process.env, authed, runToolCall, tools: () => (pack.tools ?? []).map((t) => ({ name: t.name })), netguardFetch: netguard.fetchImpl });
+  mountChat(app, { getMode: () => mode(), env: process.env, authed, runToolCall, tools: () => (pack.tools ?? []).map((t) => ({ name: t.name })), netguard });
 
   app.use('/api', (_req, res) => res.status(404).json({ error: 'not_found' }));
 
