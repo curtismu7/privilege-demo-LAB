@@ -6,10 +6,11 @@
 //
 // Mode vocabulary: this lab's own mode is mock | live (the header toggle). The CHAT's mode is a
 // separate question — mock loop vs Real loop — keyed on the agent configuration, not the auth
-// mode: when PRIVILEGE_DEMO_ANTHROPIC_API_KEY is set the chat runs the shared loop (chatAgent.js)
+// mode: when the agent is configured (POLARIS_LLM_BASE_URL + POLARIS_LLM_VIRTUAL_KEY, Polaris through the
+// Privilege gateway; else PRIVILEGE_DEMO_ANTHROPIC_API_KEY) the chat runs the shared loop (chatAgent.js)
 // with this one tool, and meta reports agent.configured true. Without the key, Mock answers from
 // the offline interpreter (chatMock.js) in both lab modes; 503 never happens (an unconfigured
-// agent IS the mock). The model origin is netguard-allowed for the duration of a Real turn only
+// agent IS the mock). The model origin (cfg.origin: the gateway host, or api.anthropic.com) is netguard-allowed for the duration of a Real turn only
 // (addAllowedOrigin, released in finally): in Mock the netguard refuses it before any socket, so
 // Mock stays zero-outbound. No Privilege name is changed by any of this.
 import { mockTurn } from './chatMock.js';
@@ -17,7 +18,6 @@ import { agentConfig, AgentError, AGENT_LIMITS } from './chatAgent.js';
 import Anthropic from '@anthropic-ai/sdk';
 
 const ENV_PREFIX = 'PRIVILEGE_DEMO';
-const MODEL_ORIGIN = 'https://api.anthropic.com';
 
 export function mountChat(app, { getMode, env = process.env, authed, runToolCall, tools, netguard }) {
   const labMode = () => (getMode ? getMode() : 'mock');
@@ -33,7 +33,7 @@ export function mountChat(app, { getMode, env = process.env, authed, runToolCall
     res.json({
       mode: chatMode(cfg),
       labMode: labMode(),
-      agent: { configured: cfg.configured, model: cfg.configured ? cfg.model : null, reason: cfg.configured ? null : cfg.reason },
+      agent: { configured: cfg.configured, model: cfg.configured ? cfg.model : null, provider: cfg.configured ? cfg.provider : null, reason: cfg.configured ? null : cfg.reason },
       limits: { messageChars: AGENT_LIMITS.messageChars },
     });
   });
@@ -55,7 +55,7 @@ export function mountChat(app, { getMode, env = process.env, authed, runToolCall
     // session. The model origin is netguard-allowed for the duration of this turn only (released
     // in finally); the SDK's fetch is the netguard's fetchImpl, so even a mis-allowlisted origin
     // cannot leave the machine.
-    netguard?.addAllowedOrigin?.(MODEL_ORIGIN);
+    netguard?.addAllowedOrigin?.(cfg.origin);
     const NetguardSdk = netguard?.fetchImpl
       ? class extends Anthropic {
           constructor(opts) { super({ ...opts, fetch: netguard.fetchImpl }); }
@@ -65,6 +65,7 @@ export function mountChat(app, { getMode, env = process.env, authed, runToolCall
       const out = await import('./chatAgent.js').then(({ turn }) => turn({ message: req.body?.message, history: req.body?.history }, {
         env, envPrefix: ENV_PREFIX,
         ...(NetguardSdk ? { sdk: NetguardSdk } : {}),
+        ...(netguard?.fetchImpl ? { fetchImpl: netguard.fetchImpl } : {}),
         system: 'You are Dot, a travel agent at the airline in this demo. Put tool calls through the enforcement point and report exactly what it decided. Never claim an approval you did not receive: a held call is decided by a person on the Approvals page.',
         runTool: {
           name: 'tools_call',
@@ -81,7 +82,7 @@ export function mountChat(app, { getMode, env = process.env, authed, runToolCall
       if (e instanceof AgentError) return res.status(e.status).json({ error: e.code, message: e.message });
       throw e;
     } finally {
-      netguard?.removeAllowedOrigin?.(MODEL_ORIGIN);
+      netguard?.removeAllowedOrigin?.(cfg.origin);
     }
   }));
 }
