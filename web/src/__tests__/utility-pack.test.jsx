@@ -4,6 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { AIRLINE } from "../brand/airlineBrand.js";
 import AppShell from "../AppShell";
 import ApprovalsPage from "../pages/ApprovalsPage";
 import ConsolePage from "../pages/ConsolePage";
@@ -128,14 +129,14 @@ describe("pages in the utility pack", () => {
   it("the default header keeps the lab's own name in the utility pack (no airline brand); a customer-set name still wins; the generic pack shows the airline", () => {
     const { unmount } = renderAs(<AppShell><p>x</p></AppShell>, { me: EN, config });
     expect(document.title).toBe("Privilege demo LAB");
-    expect(screen.queryByText(/AirGuard/)).toBeNull();
+    expect(screen.queryByText(new RegExp(AIRLINE.shortName))).toBeNull();
     unmount();
     const named = renderAs(<AppShell><p>x</p></AppShell>, { me: EN, config: { ...config, customer: { name: "Grid Co · Demo" } } });
     expect(screen.getByText("Grid Co · Demo")).toBeInTheDocument();
     expect(document.title).toBe("Grid Co · Demo");
     named.unmount();
     renderAs(<AppShell><p>x</p></AppShell>, { me: EN });
-    expect(document.title).toBe("AirGuard Airlines · Privilege demo LAB");
+    expect(document.title).toBe(`${AIRLINE.name} · Privilege demo LAB`);
   });
 
   it("sign-in lists the pack's people with their lines; the 'Pull Request Review' note is on Eli", async () => {

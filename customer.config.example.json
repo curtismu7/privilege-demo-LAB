@@ -1,7 +1,7 @@
 {
-  "name": "AirGuard Airlines Agent Lab",
+  "name": "PingAir Airlines Agent Lab",
   "tagline": "How our agents get only the access they need",
   "vertical": "airlines",
   "cast": { "mark": "Alex", "mary": "Jordan", "priya": "Sam", "dana": "Riley" },
-  "vocabulary": { "org": "AirGuard Airlines (Example)", "approverRole": "the duty supervisor" }
+  "vocabulary": { "org": "PingAir Airlines (Example)", "approverRole": "the duty supervisor" }
 }

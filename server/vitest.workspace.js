@@ -5,5 +5,5 @@ import { defineWorkspace } from 'vitest/config';
 // testTimeout: the first Cedar wasm import and the spawned-process tests are slow on a loaded machine (5 s flaked).
 export default defineWorkspace([
   { test: { name: 'cedar', include: ['test/cedar/**/*.test.js'], setupFiles: ['./test/cedar/no-network.js'], testTimeout: 30000 } },
-  { test: { name: 'app', include: ['test/app/**/*.test.js'], testTimeout: 30000 } },
+  { test: { name: 'app', include: ['test/app/**/*.test.js', 'src/brand/**/*.test.mjs'], testTimeout: 30000 } },
 ]);
