@@ -5,6 +5,7 @@
 // (the mode shown is the mode that runs). This file is vendored byte-for-byte: never hand-edit it;
 // change the canonical (PR to AI-DEMO-Standalone), then re-vendor.
 import React, { useEffect, useRef, useState } from "react";
+import PingSpinner from "./PingSpinner.jsx";
 
 // The honest note, per mode. The lab may override the flow wording via props.note.
 const DEFAULT_NOTE = {
@@ -111,7 +112,7 @@ export default function ChatPanel({ mode = "mock", meta = null, starters = [], n
         {busy && (
           <div className="chat-agent__msg chat-agent__msg--agent" data-testid="chat-busy-row">
             <span className="chat-agent__who">Agent</span>
-            <div className="chat-agent__body"><p className="chat-agent__busy" data-testid="chat-busy">Running…</p></div>
+            <div className="chat-agent__body"><div className="chat-agent__busy" data-testid="chat-busy"><PingSpinner size={44} label="Working on it…" /></div></div>
           </div>
         )}
       </div>

@@ -80,6 +80,25 @@ describe("ChatPanel (shared, rule 31)", () => {
     expect(await screen.findByTestId("chat-real-off")).toHaveTextContent(/PREFIX_ANTHROPIC_API_KEY/);
   });
 
+  test("while a send waits on the agent, the dancing Ping mark shows in the busy row; it goes when the reply lands", async () => {
+    let land;
+    const onSend = vi.fn(() => new Promise((resolve) => { land = resolve; }));
+    render(<ChatPanel mode="mock" onSend={onSend} />);
+    fireEvent.change(await screen.findByTestId("chat-input"), { target: { value: "run the flow" } });
+    fireEvent.click(screen.getByTestId("chat-send"));
+    const row = await screen.findByTestId("chat-busy-row");
+    const mark = screen.getByTestId("ping-spinner");
+    expect(row).toContainElement(mark);
+    expect(screen.getByTestId("chat-busy")).toContainElement(mark);
+    expect(mark).toHaveAttribute("role", "status");
+    expect(mark.querySelector("img.ping-spinner__mark")).toHaveAttribute("src", "branding/ping-logo.png");
+    expect(screen.getByTestId("chat-send").disabled).toBe(true);
+    land(OK);
+    await waitFor(() => expect(screen.getAllByTestId("chat-msg-agent")).toHaveLength(1));
+    expect(screen.queryByTestId("ping-spinner")).toBeNull();
+    expect(screen.queryByTestId("chat-busy-row")).toBeNull();
+  });
+
   test("hostile reply text is rendered inert (control chars become escapes), never as HTML", async () => {
     const evil = { mode: "mock", reply: "a‮b\u0000c", run: null };
     globalThis.fetch = vi.fn(async (url, init) => {
