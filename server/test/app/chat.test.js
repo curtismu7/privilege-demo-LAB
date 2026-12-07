@@ -120,6 +120,31 @@ describe('mock chat drives the PEP as Dot', () => {
     expect(JSON.stringify(rec.body)).toMatch(/book_fare/);
   });
 
+  it('Polaris settings turn Real on with the Polaris model; the model call goes to the gateway through the netguard', async () => {
+    const seen = [];
+    const refused = vi.fn(async (url) => { seen.push(String(url)); throw new Error('no network in tests'); });
+    const ctx = mockApp({}, { fetchImpl: refused });
+    process.env.POLARIS_LLM_BASE_URL = 'https://gw.example/llm/custom/v1';
+    process.env.POLARIS_LLM_VIRTUAL_KEY = 'pol-plant-for-the-test';
+    try {
+      const meta = await request(ctx.app).get('/api/chat/meta');
+      expect(meta.body.mode).toBe('real');
+      expect(meta.body.agent.configured).toBe(true);
+      expect(meta.body.agent.model).toBe('anthropic.Polaris.Model.Smart.Medium');
+      expect(meta.body.agent.provider).toBe('polaris');
+      expect(JSON.stringify(meta.body)).not.toContain('pol-plant-for-the-test');
+      const mark = await signedIn(ctx, 'mark');
+      const res = await chat(mark, 'Book me a normal fare');
+      expect(res.status).toBe(502);
+      expect(res.body.error).toBe('agent_model_error');
+      expect(JSON.stringify(res.body)).not.toContain('pol-plant-for-the-test');
+      expect(seen[0]).toBe('https://gw.example/llm/custom/v1/chat/completions');
+      const ng = ctx.app.locals.netguard;
+      expect(ng.stats().realAttempts).toBeGreaterThan(0);
+      expect((await ng.selfTest()).ok).toBe(true);
+    } finally { delete process.env.POLARIS_LLM_BASE_URL; delete process.env.POLARIS_LLM_VIRTUAL_KEY; }
+  });
+
   it('the chat mode follows the agent config, not the lab mode: a key turns Real on in mock AND live lab modes', async () => {
     // fetchImpl is a stub: the Real turn's model call must go through the netguard and fail there
     // (the key is fake), never reaching the real network — the test stays hermetic.

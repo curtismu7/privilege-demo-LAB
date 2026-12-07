@@ -14,6 +14,7 @@ export const ALLOWED = new Set([
   'PF_URL', 'PF_AUDIENCE', 'PF_ISSUER', 'PF_JWKS_URL', 'PF_HTTP_HOSTS',
   'PF_AUTH_CLIENT_ID', 'PF_AUTH_CLIENT_SECRET', 'PF_AUTH_REDIRECT_URI', 'PF_AUTH_SCOPE', // live pi.flow sign-in client
   'PRIVILEGE_DEMO_ANTHROPIC_API_KEY', 'PRIVILEGE_DEMO_AGENT_MODEL', // Real chat (rule 31): the shared loop through the tool-call door
+  'POLARIS_LLM_BASE_URL', 'POLARIS_LLM_VIRTUAL_KEY', 'POLARIS_LLM_MODEL', // Real chat on Polaris through the Privilege gateway (wins when set)
 ]);
 // The real Privilege-gateway hop (gatewayReal.js): the door URL, door names and one agent access key per caller.
 for (const k of Object.keys(process.env)) if (k.startsWith('PDG_GW_')) ALLOWED.add(k);
