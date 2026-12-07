@@ -1,5 +1,6 @@
 // The standalone-family rules in the page: Mock/Live toggle on every page, the Real-or-mock modal, presenter mode, workspace id, customer.config,
 // the mock token, and the CSS standard. Server-side halves of each rule are tested in server/test/app.
+import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -226,9 +227,14 @@ describe("CSS standard (checked again by scripts/check-css.sh)", () => {
     const own = new Set(appFiles.flatMap((f) => [...css(f).matchAll(/(--xy-[a-z-]+)\s*:/g)].map((m) => m[1])));
     for (const token of used) expect(defined.has(token) || own.has(token), `${token} is not defined`).toBe(true);
   });
-  it("the vendored shared stylesheet is byte-identical to the canonical copy (when the family checkout is present)", () => {
+  it("applies the same canonical-version and hand-edit checks as check-ui-standard.sh", () => {
     if (!fs.existsSync(canonical)) return;
-    expect(fs.readFileSync(path.join(WEB, "standalone-ui.css"))).toEqual(fs.readFileSync(canonical));
+    const check = spawnSync("bash", [path.resolve(WEB, "../../scripts/check-ui-standard.sh")], {
+      cwd: path.resolve(WEB, "../.."),
+      env: { ...process.env, STANDALONE_UI_NO_FETCH: "1" },
+      encoding: "utf8",
+    });
+    expect(check.status, `${check.stdout}\n${check.stderr}`).toBe(0);
   });
   it("loads the shared stylesheet before the app stylesheet, and bundles its fonts (no outside request)", () => {
     const main = fs.readFileSync(path.join(WEB, "main.jsx"), "utf8");
