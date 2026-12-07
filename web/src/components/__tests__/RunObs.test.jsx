@@ -210,7 +210,8 @@ describe("review fixes: titles, the retry, the backoff", () => {
     const log = createRunLog({ now: () => T });
     const { record } = await log.gatewayCheck({ startedAt: T, caller: "travel_agent", replies: [] });
     render(<><RunObs res={null} source="mock" /><GatewayRunObs record={record} /></>);
-    const names = screen.getAllByRole("region").map((r) => r.getAttribute("aria-label"));
+    // The shared panel's chain section is a region of its own ("The chain for this run"); only the panels' names are compared here.
+    const names = screen.getAllByRole("region").map((r) => r.getAttribute("aria-label")).filter((n) => n !== "The chain for this run");
     expect(names).toEqual(["What each layer logged for this tool call", "What each layer logged for this gateway check"]);
     for (const note of screen.getAllByTestId("ro-lab-note")) { expect(note).toHaveClass("ro-lab-note"); expect(note).toHaveTextContent(/^Note\./); }
     expect(m.id).toBeTruthy();
