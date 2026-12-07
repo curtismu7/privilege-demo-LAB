@@ -15,9 +15,18 @@ describe("vendored chat-agent kit", () => {
     const text = fs.readFileSync(path.join(webDir, "chat-agent.sha256"), "utf8");
     expect(text.split("\n")[0]).toMatch(/^# vendored byte for byte from curtismu7\/AI-DEMO-Standalone shared\/chat-agent at [0-9a-f]{7,40}/);
     const pins = text.split("\n").filter((l) => l && !l.startsWith("#")).map((l) => l.split(/\s+/));
-    expect(pins.map(([, f]) => f).sort()).toEqual(["ChatPanel.jsx", "chat-agent.css", "chat-agent.test.jsx"]);
+    expect(pins.map(([, f]) => f).sort()).toEqual(["ChatPanel.jsx", "PingSpinner.jsx", "branding/ping-logo.png", "chat-agent.css", "chat-agent.test.jsx", "ping-spinner.css"]);
     for (const [h, f] of pins) expect(createHash("sha256").update(fs.readFileSync(path.join(webDir, f))).digest("hex"), f).toBe(h);
-    expect(fs.readdirSync(webDir).sort()).toEqual(["ChatPanel.jsx", "chat-agent.css", "chat-agent.sha256", "chat-agent.test.jsx"]);
+    expect(fs.readdirSync(webDir).sort()).toEqual(["ChatPanel.jsx", "PingSpinner.jsx", "branding", "chat-agent.css", "chat-agent.sha256", "chat-agent.test.jsx", "ping-spinner.css"]);
+    expect(fs.readdirSync(path.join(webDir, "branding")).sort()).toEqual(["ping-logo.png"]);
+  });
+
+  // The spinner loads the mark from branding/ping-logo.png at run time and hides the image when it is
+  // missing; jsdom never loads images, so no render test would catch a missing public copy.
+  it("ships the Ping mark the spinner loads (web/public/branding/ping-logo.png)", () => {
+    const logo = path.resolve(webDir, "../../public/branding/ping-logo.png");
+    expect(fs.existsSync(logo), logo).toBe(true);
+    expect(fs.statSync(logo).size).toBeGreaterThan(0);
   });
 
   it("pins the server-side agent loop too (server/src/chat-agent.sha256)", () => {
